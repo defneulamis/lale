@@ -1,5 +1,5 @@
 import csv
-
+import difflib
 
 def load_translation_memory():
     with open(
@@ -32,12 +32,38 @@ def search_translation(search_text, translation_memory):
                 results.append(entry)
 
     return results
+def find_similar_translations(search_text, translation_memory, threshold=0.5):
+    results = []
+
+    for entry in translation_memory:
+        if entry["Status"].strip().lower() == "approved":
+
+            similarity = difflib.SequenceMatcher(
+                None,
+                search_text.lower().strip(),
+                entry["English"].lower().strip()
+            ).ratio()
+
+            if similarity >= threshold:
+                results.append((entry, similarity))
+
+    results.sort(key=lambda result: result[1], reverse=True)
+
+    return results
+
 if __name__ == "__main__":
     memory = load_translation_memory()
 
-    search_text = input("Enter an English sentence or word: ")
+    search_text = input("Enter an English sentence: ")
 
-    results = search_translation(search_text, memory)
+    results = find_similar_translations(search_text, memory)
 
-    for entry in results:
-        print(entry["English"], "->", entry["Turkish"])
+    for entry, score in results:
+        print(
+            entry["English"],
+            "->",
+            entry["Turkish"],
+            "| Similarity:",
+            round(score * 100, 2),
+            "%"
+        )
