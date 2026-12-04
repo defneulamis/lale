@@ -1,22 +1,49 @@
 
-from sentence_transformers import SentenceTransformer
+from sentence_transformers import SentenceTransformer, util
 
-# 1. Load the multilingual model
+# load the multilingual model
 model = SentenceTransformer(
     "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 )
 
-
+# example translation memory
 sentences = [
     "The door is locked.",
     "The door is open.",
     "Your quest is complete.",
-    "Welcome back.",
-    "The entrance is shut."
+    "Welcome back."
 ]
 
-embeddings = model.encode(sentences)
+# encode the stored sentences
+embeddings = model.encode(
+    sentences,
+    convert_to_tensor=True
+)
 
-print("Number of sentences:", len(embeddings))
-print("Dimensions per sentence:", len(embeddings[0]))
+query = "The entrance is shut."
+
+# encode the search query
+query_embedding = model.encode(
+    query,
+    convert_to_tensor=True
+)
+
+# calculate cosine similarities
+similarities = util.cos_sim(
+    query_embedding,
+    embeddings
+)[0]
+
+# sort results from most to least similar
+ranked_results = similarities.argsort(descending=True)
+
+# display results
+print("\nSemantic search results:")
+
+for index in ranked_results:
+    score = similarities[index].item()
+
+    print(
+        f"{score:.4f} | {sentences[index]}"
+    )
 
