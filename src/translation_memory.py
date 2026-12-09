@@ -1,9 +1,10 @@
 import csv
 import difflib
+from pathlib import Path
 
 def load_translation_memory():
     with open(
-        "data/translation_memory.csv",
+        Path(__file__).resolve().parent.parent / "data" / "translation_memory.csv",
         "r",
         encoding="utf-8"
     ) as file:
@@ -33,6 +34,8 @@ def search_translation(search_text, translation_memory):
 
     return results
 def find_similar_translations(search_text, translation_memory, threshold=0.5):
+    if not search_text.strip():
+        return []
     results = []
 
     for entry in translation_memory:
