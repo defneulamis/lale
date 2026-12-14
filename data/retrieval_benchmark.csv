@@ -1,0 +1,10 @@
+Query,RelevantIDs,Category
+The door has been locked.,1,paraphrase
+The entrance is unlocked and open.,2,paraphrase
+You have completed your mission.,3,paraphrase
+The door is not locked.,,hard_negative
+The quest has failed.,,hard_negative
+Welcome back.,,unapproved
+The door is open.,2,exact
+Your quest is complete.,3,exact
+The entrance is shut.,,ambiguous
