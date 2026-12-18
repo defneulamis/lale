@@ -51,7 +51,6 @@ through GitHub issues. Please include a short original or permission-cleared
 example, the context, and why a suggested translation is appropriate or not.
 Do not upload proprietary game scripts or private translation memories.
 
-This project's development includes AI-assisted coding and example generation.
 The goal is to learn, review the implementation and investigate retrieval
 quality systematically.
 
@@ -62,4 +61,3 @@ quality systematically.
 - Explore context-aware ranking, terminology consistency and translator workflows.
 - Investigate retrieval-augmented generation only after establishing baselines.
 
-The repository is public; an explicit project license has not yet been selected.
