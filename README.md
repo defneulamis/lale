@@ -1,6 +1,6 @@
 # Lale 🌷
 
-Lale is an early-stage English-to-Turkish game localization toolkit and NLP research project created by Defne Ulamış. It helps translators retrieve terminology and previously approved translations while leaving final translation decisions to people.
+Lale is an English-to-Turkish game localization toolkit and NLP research project created by Defne Ulamış. It helps translators retrieve terminology and previously approved translations while leaving final translation decisions to people.
 
 ## Current features
 
