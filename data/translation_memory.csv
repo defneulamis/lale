@@ -3,3 +3,11 @@ ID,English,Turkish,Context,Genre,Status,Notes
 2,The door is open.,Kapı açık.,Player interaction,RPG,approved,Ancient door
 3,Your quest is complete.,Görevin tamamlandı.,Quest notification,RPG,approved,Quest completion
 4,Welcome back.,Tekrar hoş geldin.,NPC dialogue,RPG,draft,Needs review
+5,Not enough mana.,Yeterli mana yok.,Combat notification,RPG,draft,Synthetic example pending human review
+6,Your inventory is full.,Envanterin dolu.,Inventory notification,RPG,draft,Synthetic example pending human review
+7,Quest failed.,Görev başarısız oldu.,Quest notification,RPG,draft,Synthetic example pending human review
+8,Save your progress.,İlerlemeni kaydet.,Menu,Adventure,draft,Synthetic example pending human review
+9,Connection lost.,Bağlantı kesildi.,Network notification,Multiplayer,draft,Synthetic example pending human review
+10,You cannot equip this item.,Bu eşyayı kuşanamazsın.,Inventory notification,RPG,draft,Synthetic example pending human review
+11,Checkpoint reached.,Kontrol noktasına ulaşıldı.,Progress notification,Adventure,draft,Synthetic example pending human review
+12,Return to the main menu.,Ana menüye dön.,Menu,Adventure,draft,Synthetic example pending human review
