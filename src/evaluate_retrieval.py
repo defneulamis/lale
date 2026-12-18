@@ -5,6 +5,7 @@ from pathlib import Path
 from statistics import mean
 from translation_memory import load_translation_memory, find_similar_translations
 from semantic_search import SemanticSearch
+from hybrid_search import HybridSearch
 
 BENCHMARK = Path(__file__).resolve().parent.parent / "data" / "retrieval_benchmark.csv"
 
@@ -43,6 +44,7 @@ def evaluate(rows, retrieve, k):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--method", choices=["all", "fuzzy", "semantic", "hybrid"], default="all")
     parser.add_argument("--top-k", type=int, default=3)
     parser.add_argument("--fuzzy-threshold", type=float, default=0.5)
     parser.add_argument("--semantic-threshold", type=float, default=0.5)
@@ -52,11 +54,16 @@ def main():
     memory = load_translation_memory()
     with BENCHMARK.open(encoding="utf-8", newline="") as file:
         rows = list(csv.DictReader(file))
-    semantic = SemanticSearch(memory)
-    methods = {
-        "Fuzzy": lambda q: find_similar_translations(q, memory, args.fuzzy_threshold),
-        "Semantic": lambda q: semantic.search(q, args.top_k, args.semantic_threshold),
-    }
+    methods = {}
+    if args.method in ("all", "fuzzy"):
+        methods["Fuzzy"] = lambda q: find_similar_translations(q, memory, args.fuzzy_threshold)
+    if args.method in ("all", "semantic", "hybrid"):
+        semantic = SemanticSearch(memory)
+        if args.method in ("all", "semantic"):
+            methods["Semantic"] = lambda q: semantic.search(q, args.top_k, args.semantic_threshold)
+        if args.method in ("all", "hybrid"):
+            hybrid = HybridSearch(memory, semantic)
+            methods["Hybrid"] = lambda q: hybrid.search(q, args.top_k, args.fuzzy_threshold, args.semantic_threshold)
     for name, retrieve in methods.items():
         print(name, evaluate(rows, retrieve, args.top_k))
 
