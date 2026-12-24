@@ -32,7 +32,7 @@ probabilities of translation correctness.
 ## Research
 
 ```bash
-python src/evaluate_retrieval.py --method fuzzy --top-k 3
+python src/evaluate_retrieval.py --method fuzzy --top-k 3 --details
 python src/evaluate_retrieval.py --method all --top-k 3
 ```
 
