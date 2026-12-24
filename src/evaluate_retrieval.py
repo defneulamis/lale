@@ -21,17 +21,44 @@ def query_metrics(retrieved, relevant, k):
     return hits / k, hits / len(relevant), rr
 
 
-def evaluate(rows, retrieve, k):
+def print_details(row, results, relevant):
+    """Show the candidates without treating scores as translation confidence."""
+    category = row["Category"]
+    if category == "ambiguous":
+        outcome = "not scored"
+    elif not relevant:
+        outcome = "false positive" if results else "correct abstention"
+    else:
+        rank = next((i for i, (entry, _) in enumerate(results, 1)
+                     if entry["ID"] in relevant), None)
+        outcome = f"first hit at rank {rank}" if rank else "miss"
+    print(f'[{category} | {outcome}] {row["Query"]}')
+    if relevant:
+        print("  Expected IDs:", ", ".join(sorted(relevant)))
+    if not results:
+        print("  No suggestions")
+    for rank, (entry, score) in enumerate(results, 1):
+        print(f"  {rank}. ID {entry['ID']} | {score:.6f} | "
+              f"{entry['English']} -> {entry['Turkish']}")
+
+
+def evaluate(rows, retrieve, k, details=False):
     positives, negatives = [], []
     for row in rows:
-        if row["Category"] == "ambiguous":
+        ambiguous = row["Category"] == "ambiguous"
+        if ambiguous and not details:
             continue
-        relevant = set(row["RelevantIDs"].split(";")) - {""}
-        ids = [entry["ID"] for entry, _ in retrieve(row["Query"])][:k]
+        relevant = {item.strip() for item in row["RelevantIDs"].split(";") if item.strip()}
+        results = retrieve(row["Query"])[:k]
+        if details:
+            print_details(row, results, relevant)
+        if ambiguous:
+            continue
         if relevant:
+            ids = [entry["ID"] for entry, _ in results]
             positives.append(query_metrics(ids, relevant, k))
         else:
-            negatives.append(bool(ids))
+            negatives.append(bool(results))
     return {
         "precision_at_k": mean(x[0] for x in positives) if positives else None,
         "recall_at_k": mean(x[1] for x in positives) if positives else None,
@@ -45,6 +72,8 @@ def evaluate(rows, retrieve, k):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--method", choices=["all", "fuzzy", "semantic", "hybrid"], default="all")
+    parser.add_argument("--details", action="store_true",
+                        help="Show ranked suggestions per query, including unscored ambiguous cases")
     parser.add_argument("--top-k", type=int, default=3)
     parser.add_argument("--fuzzy-threshold", type=float, default=0.5)
     parser.add_argument("--semantic-threshold", type=float, default=0.5)
@@ -65,7 +94,10 @@ def main():
             hybrid = HybridSearch(memory, semantic)
             methods["Hybrid"] = lambda q: hybrid.search(q, args.top_k, args.fuzzy_threshold, args.semantic_threshold)
     for name, retrieve in methods.items():
-        print(name, evaluate(rows, retrieve, args.top_k))
+        if args.details:
+            print(f"\n{name} results (top {args.top_k})")
+        summary = evaluate(rows, retrieve, args.top_k, details=args.details)
+        print(name, summary)
 
 
 if __name__ == "__main__":
