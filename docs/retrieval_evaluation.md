@@ -17,6 +17,25 @@ Negative-query false-positive rate measures how often a query with no approved
 relevant translation receives any suggestion. Metrics are macro-averaged.
 Ambiguous queries are excluded pending annotation.
 
+## Inspect individual queries
+
+Add `--details` to see the ranked English and Turkish pairs, their IDs and
+raw scores, and the first relevant rank or a miss. For negative queries,
+any suggestion counts as a false positive. Ambiguous queries appear as
+`not scored` and do not affect the summary.
+
+    python src/evaluate_retrieval.py --method fuzzy --top-k 3 --details
+    python src/evaluate_retrieval.py --method all --top-k 3 --details
+
+The fuzzy-only run needs no model download. At the default threshold of
+0.5, "The door is not locked." retrieves "The door is locked." first
+(0.904762). The high score reflects shared characters, not agreement about
+whether the door is locked. Compare the order for "The entrance is shut."
+without treating "shut" and "locked" as synonyms.
+
+Fuzzy ratios, cosine similarities and RRF scores use different scales.
+Compare ranks and relevance labels across methods, not raw scores.
+
 ## Limitations
 
 The pilot uses five positive queries, three negative queries and one excluded
